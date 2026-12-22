@@ -1,0 +1,90 @@
+{
+  "name": "Lab 2 – Karachi weather now",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7032b703-e44d-450f-ab9a-c9905bd375f9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=24.86&longitude=67.01&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia/Karachi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9ccbebad-d127-44c8-a430-32592b0f20d9",
+      "name": "Get Karachi weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "59df099d-4beb-4d84-bcab-f73f28b97fc4",
+              "name": "report",
+              "value": "=Karachi right now: {{ $json.current.temperature_2m }}°C, humidity {{ $json.current.relative_humidity_2m }}%, wind {{ $json.current.wind_speed_10m }} km/h.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cf545926-98bc-4348-80cb-42b41aa99859",
+      "name": "Write report"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Karachi weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Karachi weather": {
+      "main": [
+        [
+          {
+            "node": "Write report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1f2b3035-5abd-46d1-a69e-59dba796ae72",
+  "meta": {
+    "instanceId": "2a61dba9444c5b1bbf46040183e0a538ab0a519a59e0b470bd33b4a8b183d3c6"
+  },
+  "nodeGroups": [],
+  "id": "PtVeehbpVqBnw6eJ",
+  "tags": []
+}

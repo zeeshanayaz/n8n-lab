@@ -1,0 +1,168 @@
+{
+  "name": "Lab 3 – Karachi Weather Log",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 16,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6ebfea74-272c-4bc3-b846-a03a4f5bf8a3",
+      "name": "Every day at 4:30 PM"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=24.86&longitude=67.01&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia/Karachi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0c7cc2bd-3fc7-44f2-af82-220bb9cba4da",
+      "name": "Get Karachi weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "616546dd-0a01-4242-8576-aff8eec8f272",
+              "name": "report",
+              "value": "=Karachi right now: {{ $json.current.temperature_2m }}°C, humidity {{ $json.current.relative_humidity_2m }}%, wind {{ $json.current.wind_speed_10m }} km/h.",
+              "type": "string"
+            },
+            {
+              "id": "44de52e9-0f10-44a5-af27-7d35c2434c48",
+              "name": "checked_at",
+              "value": "={{ $json.current.time }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1900a707-e65d-4267-a499-caff05abeca4",
+      "name": "Write report"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "lWVWm7t3XLTfzEWW",
+          "mode": "list",
+          "cachedResultName": "karachi weather log",
+          "cachedResultUrl": "/projects/IDIYRND9mwoZmLhL/datatables/lWVWm7t3XLTfzEWW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "report",
+              "displayName": "report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "checked_at",
+              "displayName": "checked_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "1b1f419a-6ef8-4251-8811-0b4734960112",
+      "name": "Save to log"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every day at 4:30 PM": {
+      "main": [
+        [
+          {
+            "node": "Get Karachi weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Karachi weather": {
+      "main": [
+        [
+          {
+            "node": "Write report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write report": {
+      "main": [
+        [
+          {
+            "node": "Save to log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "4da27b6a-f0e2-4f6a-829e-b129602c4e43",
+  "meta": {
+    "instanceId": "2a61dba9444c5b1bbf46040183e0a538ab0a519a59e0b470bd33b4a8b183d3c6"
+  },
+  "nodeGroups": [],
+  "id": "kNB6VLkw0pQmaErH",
+  "tags": []
+}
