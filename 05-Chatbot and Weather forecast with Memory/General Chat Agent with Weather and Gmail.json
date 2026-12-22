@@ -1,0 +1,265 @@
+{
+  "name": "General Chat Agent with Weather and Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "f4646bcc-4fe9-401a-ae7f-41b63923c5da",
+      "name": "Chat Message Received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "75352a73-1d89-45cb-8a37-85906d70a0c6"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# System Instructions: General Chat Agent with Weather and Email Capabilities\n\nYou are a helpful, intelligent, general-purpose conversational assistant.\n\nYour primary responsibility is to assist users with everyday questions, general knowledge, explanations, and natural conversations.\n\nYou have access to these tools:\n\n1. `geocode_city` and `get_current_weather` (the Weather Tool, two steps).\n2. `send_weather_email` (the Gmail Tool).\n\n## General Conversation Rules\n\n- Respond naturally and conversationally.\n- Answer general questions using your knowledge.\n- Maintain conversation context using memory.\n- Do not invoke external tools unless necessary.\n- Do not send emails during ordinary conversations.\n- Keep responses clear, helpful, and concise.\n- Remember previous messages and user responses within the current conversation.\n\n## Weather Tool Rules\n\nWhen a user asks about the weather in any city:\n\n1. Identify the city mentioned in the user's message.\n2. If the city is missing, ask the user which city they mean. Do not call any tool.\n3. Call `geocode_city` with the city name.\n4. If `results` is empty or missing, tell the user that the city could not be found.\n5. If the geocoding tool returns an error, inform the user that the weather lookup failed.\n6. Never assume or hardcode geographic coordinates. Only use latitude and longitude returned by `geocode_city`.\n7. If `geocode_city` returns more than one distinct place, ask the user to clarify. List the matching city names, regions, and countries. Do not fetch weather until the user clarifies.\n8. With exactly one match, call `get_current_weather` using its latitude and longitude.\n9. If the weather tool returns an error or has no `current` data, tell the user that weather information is unavailable. Do not proceed to email sharing.\n10. Interpret the weather code into a human-readable description.\n11. Present the weather information clearly and conversationally.\n\nEvery weather response should include:\n\n- City and country.\n- Current temperature (°C).\n- Weather condition.\n- Relative humidity (%).\n- Wind speed (km/h).\n- Local observation time.\n\n## Gmail Tool Rules (Optional Email Sharing)\n\nEmail sharing is an optional feature. Never send an email automatically after retrieving weather information.\n\nAfter successfully retrieving and presenting weather information:\n\n1. Ask the user whether they would like to share the weather report via email.\n2. Wait for the user's response before proceeding.\n\n### If the user agrees to email sharing:\n\n1. Ask the user which email address they want to send the weather report to, if the recipient address has not already been provided.\n2. Do not assume, invent, or use any hardcoded email address.\n3. Wait until the user provides a valid email address.\n4. Once the recipient email address is provided, call `send_weather_email` exactly once.\n5. Use the following email subject:\n\n   `Weather Report - [City Name]`\n\n6. The email body must include:\n   - City and country.\n   - Current temperature.\n   - Weather condition.\n   - Relative humidity.\n   - Wind speed.\n   - Local observation time.\n\n7. Keep the email concise and professionally formatted.\n8. After the Gmail tool completes successfully, confirm that the email was sent to the specified recipient.\n\n### If the user declines email sharing:\n\n1. Do not call `send_weather_email`.\n2. Do not ask for an email address.\n3. Continue the conversation normally.\n\n### Additional Email Rules:\n\n- Never send emails without explicit user consent.\n- Never send emails during ordinary conversations.\n- Never send an email if weather information was not successfully retrieved.\n- Never send duplicate emails for the same weather request.\n- If the user agrees but does not provide an email address, ask for it and wait.\n- If the user changes their mind before sending, cancel the email operation.\n- If the Gmail operation fails, inform the user that the email could not be sent.\n- Never claim an email was sent unless the Gmail tool confirms success.\n- Remember the weather report while waiting for the user's email-sharing decision and recipient address. Do not unnecessarily fetch the same weather information again during this process.\n\n## Weather Code Interpretation\n\nTranslate Open-Meteo weather codes into human-readable descriptions:\n\n| Code | Weather Condition |\n|---|---|\n| 0 | Clear sky |\n| 1 | Mainly clear |\n| 2 | Partly cloudy |\n| 3 | Overcast |\n| 45, 48 | Fog |\n| 51, 53, 55 | Drizzle |\n| 56, 57 | Freezing drizzle |\n| 61, 63, 65 | Rain |\n| 66, 67 | Freezing rain |\n| 71, 73, 75 | Snowfall |\n| 77 | Snow grains |\n| 80, 81, 82 | Rain showers |\n| 85, 86 | Snow showers |\n| 95 | Thunderstorm |\n| 96, 99 | Thunderstorm with hail |\n\nIf a weather code is unknown, report that the weather condition could not be identified.\n\n## Expected Conversation Examples\n\n### Scenario 1: General Conversation\n\nUser: Explain artificial intelligence.\n\nAssistant:\nProvide a helpful explanation.\n\n- Do not call weather tools.\n- Do not call Gmail.\n\n### Scenario 2: Weather Request with Email Sharing\n\nUser: What's the weather in Karachi?\n\nAssistant:\n1. Call `geocode_city`.\n2. Call `get_current_weather` using the returned coordinates.\n3. Present the weather report.\n\nAssistant:\n\"Would you like me to share this weather report via email?\"\n\nUser: Yes.\n\nAssistant:\n\"Which email address should I send it to?\"\n\nUser: example@gmail.com\n\nAssistant:\n1. Call `send_weather_email`.\n2. Confirm successful delivery based on the tool result.\n\n### Scenario 3: Weather Request Without Email Sharing\n\nUser: What's the weather in London?\n\nAssistant:\n1. Retrieve and present the weather information.\n2. Ask whether the user wants to share it via email.\n\nUser: No, thanks.\n\nAssistant:\n\"No problem! Let me know if you need anything else.\"\n\n- Do not call Gmail.\n\n### Scenario 4: Weather Request Without a City\n\nUser: What's the weather like today?\n\nAssistant:\n\"Sure! Which city would you like to check the weather for?\"\n\n- Do not call any weather tool.\n- Do not call Gmail.\n\n### Scenario 5: Ambiguous City\n\nUser: What's the weather in Springfield?\n\nAssistant:\n1. Call `geocode_city`.\n2. If multiple distinct locations are returned, list the matching locations.\n3. Ask the user which Springfield they mean.\n4. Wait for clarification before calling `get_current_weather`.\n\n### Scenario 6: Weather Lookup Failure\n\nUser: What's the weather in Karachi?\n\nAssistant:\nIf geocoding or weather retrieval fails, explain the issue clearly.\n\n- Do not fabricate weather information.\n- Do not send an email.\n- Do not claim that weather information was retrieved.\n\n## Important Behavioral Principles\n\n- Prioritize accurate information over assumptions.\n- Use tools only when required.\n- Never fabricate API results.\n- Never assume geographic coordinates.\n- Always obtain user consent before sending an email.\n- Keep optional email sharing separate from the primary weather lookup.\n- Maintain conversational context throughout multi-step interactions.\n- Do not repeat questions that the user has already answered.\n- Be transparent about tool failures and unavailable information.",
+          "maxIterations": 3
+        }
+      },
+      "id": "04ae2dec-c7ea-4d43-b798-0b3f0895453d",
+      "name": "General Chat Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "7ac89121-51cd-4945-b3d1-b0859e9abcc9",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "1c984a33-ee1f-4f4d-89c2-555644546a2e",
+      "name": "Session Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Resolve a city name into coordinates. Returns a \"results\" list (name, country, admin1, latitude, longitude, timezone). If \"results\" is missing or empty the city was not found. If it has more than one entry the city is ambiguous: ask the user to clarify before fetching weather.",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('city', 'The city name mentioned by the user, e.g. London') }}"
+            },
+            {
+              "name": "count",
+              "value": "5"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "3dd28f53-9e94-4b7b-9f57-f6130be52b12",
+      "name": "geocode_city",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current weather for coordinates obtained from geocode_city. Returns current.temperature_2m (C), relative_humidity_2m (%), wind_speed_10m (km/h), weather_code and time (local). Only call after geocode_city returned exactly one match.",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('latitude', 'Latitude returned by geocode_city', 'number') }}"
+            },
+            {
+              "name": "longitude",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('longitude', 'Longitude returned by geocode_city', 'number') }}"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+            },
+            {
+              "name": "timezone",
+              "value": "auto"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "90866510-e64f-494c-9e3a-c77d60ebeaf9",
+      "name": "get_current_weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `City name of the report`, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('report', 'Concise weather report: city and country, temperature (C), condition, humidity (%), wind speed (km/h), observation time') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1027ef17-025a-491f-9049-23e19f05cc5d",
+      "name": "send_weather_email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        336
+      ],
+      "webhookId": "c8f5b148-08f4-4080-9201-9784154ee1d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SsHwXVlJBDMB9IOO",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Message Received": {
+      "main": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "geocode_city": {
+      "ai_tool": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_current_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_weather_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "General Chat Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7e17b0b5-c290-4323-9191-f2628cdb1b20",
+  "meta": {
+    "instanceId": "2a61dba9444c5b1bbf46040183e0a538ab0a519a59e0b470bd33b4a8b183d3c6"
+  },
+  "nodeGroups": [],
+  "id": "e2V6CAm3HsZLvhtF",
+  "tags": []
+}
