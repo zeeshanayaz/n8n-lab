@@ -1,0 +1,117 @@
+{
+  "name": "Lab 1 – Hello n8n",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d224c7f4-6b61-46b2-a986-ed41fca23110",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "92e404e4-0cf9-4c4b-a08a-95b4e6697c14",
+              "name": "Name",
+              "value": "Muhammad Zeeshan",
+              "type": "string"
+            },
+            {
+              "id": "05be8341-647d-4c34-8146-4e8f8d657ca0",
+              "name": "City",
+              "value": "Hyderabad",
+              "type": "string"
+            },
+            {
+              "id": "0493091c-d3c8-4dda-a8ef-0091564883dd",
+              "name": "Course",
+              "value": "n8n Beginners",
+              "type": "string"
+            },
+            {
+              "id": "9cc7c8f4-a138-4455-b6fd-7980ed9f075a",
+              "name": "age",
+              "value": 30,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f4085059-bb16-4a99-b0dc-f8c7f9283e0f",
+      "name": "Student info"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d1c3bf7-06c3-44be-929b-ffb1a33f424f",
+              "name": "greeting",
+              "value": "=Assalam o Alaikum  {{ $json.Name.toUpperCase() }}! Welcome to n8n from {{ $json.City }}. You joined {{ $json.Course }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cf18b0fd-9332-4a35-9ab4-49f9c3a16918",
+      "name": "Make greeting"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Student info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Student info": {
+      "main": [
+        [
+          {
+            "node": "Make greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "67309fc1-e1d1-4158-9dc5-8c82af92b516",
+  "meta": {
+    "instanceId": "2a61dba9444c5b1bbf46040183e0a538ab0a519a59e0b470bd33b4a8b183d3c6"
+  },
+  "nodeGroups": [],
+  "id": "dtpa2Bc2QMJnhLYt",
+  "tags": []
+}
