@@ -1,0 +1,347 @@
+{
+  "name": "Shaping data",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bf5e9050-f296-488b-b2d1-456d1fb7d01e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n \"tournament\": \"Club Cricket Trials\",\n \"players\": [\n  {\"name\":\"Ahmed\",\"city\":\"Karachi\",\"runs\":88},\n  {\"name\":\"Bilal\",\"city\":\"Lahore\",\"runs\":72},\n  {\"name\":\"Faisal\",\"city\":\"Karachi\",\"runs\":95},\n  {\"name\":\"Hamza\",\"city\":\"Quetta\",\"runs\":64},\n  {\"name\":\"Bilal\",\"city\":\"Lahore\",\"runs\":72},\n  {\"name\":\"Zain\",\"city\":\"Lahore\",\"runs\":81},\n  {\"name\":\"Usman\",\"city\":\"Karachi\",\"runs\":58}\n ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4be8b7eb-9bc4-402b-869c-5d2ec5c33ef1",
+      "name": "Trial Data"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "players",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8c78c961-d92d-44a2-8d16-902601927518",
+      "name": "Split Players"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "76ab86ad-1840-4c35-8a36-00afbe0ebd4d",
+      "name": "Remove Duplicates Players"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "runs",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "4e53be88-d585-4446-9a7f-92572e80a1db",
+      "name": "Sort by Runs (Desc)"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "557c3830-e63c-4b69-9381-ac5ad9804ccc",
+      "name": "Top 3"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "6b262b2f-9f6f-49e4-bb81-0d93f6b1e5f2",
+      "name": "Pack Names"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "438074f3-291b-4585-9698-529cdf94c233",
+              "name": "=notice",
+              "value": "=Selected for the squad: {{ $json.name.join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "fa3b9cca-ba0d-4933-9706-cbc8aaab7966",
+      "name": "Squad Notice"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "average",
+              "field": "runs"
+            },
+            {
+              "field": "name"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "city",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        224
+      ],
+      "id": "7a8cf3ab-4df5-400a-bd0f-09606b826807",
+      "name": "City Report"
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $now }}",
+        "format": "custom",
+        "customFormat": "dd LLL yyyy",
+        "outputFieldName": "report_date",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "62d4a18a-a5f3-4fd4-a312-d27e98310b5a",
+      "name": "Add Date"
+    }
+  ],
+  "pinData": {
+    "City Report": [
+      {
+        "json": {
+          "average_runs": 80.33333333333333,
+          "count_name": 3,
+          "city": "Karachi"
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          },
+          {
+            "item": 2
+          },
+          {
+            "item": 5
+          }
+        ]
+      },
+      {
+        "json": {
+          "average_runs": 76.5,
+          "count_name": 2,
+          "city": "Lahore"
+        },
+        "pairedItem": [
+          {
+            "item": 1
+          },
+          {
+            "item": 4
+          }
+        ]
+      },
+      {
+        "json": {
+          "average_runs": 64,
+          "count_name": 1,
+          "city": "Quetta"
+        },
+        "pairedItem": [
+          {
+            "item": 3
+          }
+        ]
+      }
+    ],
+    "Add Date": [
+      {
+        "json": {
+          "notice": "Selected for the squad: Faisal, Ahmed, Zain",
+          "report_date": "24 Dec 2026"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Trial Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trial Data": {
+      "main": [
+        [
+          {
+            "node": "Split Players",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Players": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates Players",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates Players": {
+      "main": [
+        [
+          {
+            "node": "Sort by Runs (Desc)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "City Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort by Runs (Desc)": {
+      "main": [
+        [
+          {
+            "node": "Top 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Top 3": {
+      "main": [
+        [
+          {
+            "node": "Pack Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack Names": {
+      "main": [
+        [
+          {
+            "node": "Squad Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Squad Notice": {
+      "main": [
+        [
+          {
+            "node": "Add Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f282194f-799f-4599-b009-905c3a4a4559",
+  "meta": {
+    "instanceId": "2a61dba9444c5b1bbf46040183e0a538ab0a519a59e0b470bd33b4a8b183d3c6"
+  },
+  "nodeGroups": [],
+  "id": "fdxIqmrFuqWh9tkJ",
+  "tags": []
+}
